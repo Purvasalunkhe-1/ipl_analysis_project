@@ -1,0 +1,138 @@
+import pandas as pd
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from matplotlib.widgets import Button
+
+matches = pd.read_excel("matches.csv.xlsx")
+deliveries = pd.read_excel("deliveries.csv.xlsx")
+
+print(matches.head())
+print(deliveries.head())
+
+print("Matches Dataset Shape:", matches.shape)
+print("Deliveries Dataset Shape:", deliveries.shape)
+
+print(matches.info())
+print(deliveries.info())
+
+print(matches.isnull().sum())
+
+total_matches = matches.shape[0]
+
+print("Total IPL Matches Played:", total_matches)
+
+team_wins = matches['winner'].value_counts()
+print(team_wins)
+plt.figure(figsize=(12,6))
+team_wins.plot(kind='bar')
+plt.title("IPL Matches Won By Teams")
+plt.xlabel("Teams")
+plt.ylabel("Wins")
+plt.xticks(rotation=90)
+plt.tight_layout()
+plt.show()
+
+toss_winner = matches['toss_winner'].value_counts()
+print(toss_winner)
+plt.figure(figsize=(12,6))
+sns.countplot(y='toss_winner', data=matches,
+              order=matches['toss_winner'].value_counts().index)
+
+plt.title("Toss Wins By Teams")
+plt.show()
+
+decision = matches['toss_decision'].value_counts()
+print(decision)
+plt.pie(decision,
+        labels=decision.index,
+        autopct='%1.1f%%')
+
+plt.title("Toss Decision Distribution")
+plt.show()
+
+toss_match_win = matches[matches['toss_winner'] ==
+                         matches['winner']]
+
+percentage = (len(toss_match_win)/len(matches))*100
+
+print("Percentage of matches won after winning toss:",
+      round(percentage,2),"%")
+
+bat_first = matches[matches['result_margin'].notnull()]
+
+bat_first_wins = bat_first[bat_first['result'] == 'runs']
+
+bowl_first_wins = bat_first[bat_first['result'] == 'wickets']
+
+print("Batting First Wins:", len(bat_first_wins))
+print("Bowling First Wins:", len(bowl_first_wins))
+labels = ['Batting First', 'Bowling First']
+values = [len(bat_first_wins), len(bowl_first_wins)]
+
+plt.bar(labels, values)
+plt.title("Winning Pattern")
+plt.ylabel("Matches Won")
+plt.show()
+
+venues = matches['venue'].value_counts().head(10)
+print(venues)
+plt.figure(figsize=(12,6))
+venues.plot(kind='bar')
+plt.title("Top IPL Venues")
+plt.xlabel("Venue")
+plt.ylabel("Matches Hosted")
+plt.show()
+
+pom = matches['player_of_match'].value_counts().head(10)
+print(pom)
+plt.figure(figsize=(12,6))
+pom.plot(kind='bar')
+plt.title("Top Player of the Match Winners")
+plt.xlabel("Player")
+plt.ylabel("Awards")
+plt.xticks(rotation=90)
+plt.show()
+
+high_scores = deliveries.groupby(
+    ['match_id','inning','batting_team']
+)['total_runs'].sum().reset_index()
+
+top_scores = high_scores.sort_values(
+    by='total_runs',
+    ascending=False
+).head(10)
+
+print(top_scores)
+
+sixes = deliveries[deliveries['batsman_runs']==6]
+top_sixes = sixes['batter'].value_counts().head(10)
+print(top_sixes)
+top_sixes.plot(kind='bar')
+
+plt.title("Top Six Hitters")
+plt.xlabel("Player")
+plt.ylabel("Number of Sixes")
+plt.show()
+
+fours = deliveries[deliveries['batsman_runs']==4]
+
+top_fours = fours['batter'].value_counts().head(10)
+
+print(top_fours)
+
+runs = deliveries.groupby('batter')['batsman_runs'].sum()
+
+orange_cap = runs.sort_values(
+    ascending=False
+).head(10)
+
+print(orange_cap)
+
+wickets = deliveries[
+    deliveries['dismissal_kind'].notnull()
+]
+
+purple_cap = wickets['bowler'].value_counts().head(10)
+
+print(purple_cap)
